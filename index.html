@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>反骨浓度检测 🦴</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #FFF8F0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* ========== 页面通用 ========== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ========== 首页 ========== */
+  .home-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 40px 32px 36px;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(255,100,80,0.10);
+    border: 2px solid #FFE0D6;
+  }
+
+  .home-emoji {
+    font-size: 72px;
+    display: block;
+    margin-bottom: 16px;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .home-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: #FF4D2E;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .home-sub {
+    font-size: 14px;
+    color: #999;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .home-stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .stat-box {
+    flex: 1;
+    background: #FFF3EE;
+    border-radius: 14px;
+    padding: 14px 8px;
+    border: 1.5px solid #FFD6C8;
+  }
+
+  .stat-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: #FF4D2E;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 2px;
+  }
+
+  .btn-start {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #FF6B4A, #FF4D2E);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    box-shadow: 0 6px 20px rgba(255,77,46,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-start:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 10px rgba(255,77,46,0.25);
+  }
+
+  .home-tip {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #ccc;
+  }
+
+  .home-warning {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #FF8C6B;
+    font-weight: 600;
+  }
+
+  /* ========== 答题页 ========== */
+  .quiz-header {
+    margin-bottom: 20px;
+  }
+
+  .quiz-progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #aaa;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: #FFE0D6;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF6B4A, #FF4D2E);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .quiz-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 32px 28px 28px;
+    box-shadow: 0 6px 30px rgba(255,100,80,0.08);
+    border: 2px solid #FFE8E0;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .quiz-qnum {
+    font-size: 12px;
+    font-weight: 700;
+    color: #FF8C6B;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .quiz-question {
+    font-size: 18px;
+    font-weight: 800;
+    color: #2D1B10;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: #FFAB90;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 0;
+    transition: color 0.15s;
+  }
+  .btn-back:hover { color: #FF6B4A; }
+
+  .quiz-hint {
+    font-size: 12px;
+    color: #ccc;
+    margin-bottom: 20px;
+    margin-top: -16px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    padding: 16px 20px;
+    background: #FFF8F5;
+    border: 2px solid #FFE0D6;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #3D2010;
+    line-height: 1.5;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .option:hover {
+    border-color: #FF8C6B;
+    background: #FFF0EB;
+    transform: translateX(4px);
+  }
+
+  .option.selected {
+    border-color: #FF4D2E;
+    background: #FFE8E0;
+    color: #FF4D2E;
+    font-weight: 700;
+  }
+
+  .option.selected::before {
+    content: "✓ ";
+  }
+
+  .quiz-meta {
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: #FFF3EE;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #FF8C6B;
+    text-align: center;
+    min-height: 38px;
+  }
+
+  /* ========== 分析页 ========== */
+  .analyzing-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 60px 32px;
+    text-align: center;
+    box-shadow: 0 6px 30px rgba(255,100,80,0.08);
+    border: 2px solid #FFE8E0;
+  }
+
+  .analyzing-icon {
+    font-size: 60px;
+    display: block;
+    margin-bottom: 24px;
+    animation: spin 1.5s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .analyzing-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #2D1B10;
+    margin-bottom: 12px;
+  }
+
+  .analyzing-steps {
+    list-style: none;
+    text-align: left;
+    display: inline-block;
+    margin-top: 20px;
+  }
+
+  .analyzing-steps li {
+    font-size: 14px;
+    color: #bbb;
+    padding: 5px 0;
+    transition: color 0.3s;
+  }
+
+  .analyzing-steps li.done {
+    color: #FF6B4A;
+    font-weight: 600;
+  }
+
+  .analyzing-steps li.done::before { content: "✓ "; }
+  .analyzing-steps li:not(.done)::before { content: "○ "; }
+
+  /* ========== 结果页 ========== */
+  .result-card {
+    background: #fff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(255,100,80,0.12);
+    border: 2px solid #FFE8E0;
+  }
+
+  .result-header {
+    background: linear-gradient(135deg, #FF6B4A, #FF4D2E);
+    padding: 28px 28px 24px;
+    text-align: center;
+    color: #fff;
+  }
+
+  .result-report-no {
+    font-size: 11px;
+    opacity: 0.7;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    font-family: monospace;
+  }
+
+  .result-density-label {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-bottom: 4px;
+  }
+
+  .result-density-num {
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .result-vs {
+    font-size: 13px;
+    opacity: 0.85;
+    margin-top: 6px;
+  }
+
+  .result-body {
+    padding: 28px;
+  }
+
+  .result-type-section {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1.5px dashed #FFE0D6;
+  }
+
+  .result-emoji {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .result-type-name {
+    font-size: 24px;
+    font-weight: 900;
+    color: #FF4D2E;
+    margin-bottom: 6px;
+  }
+
+  .result-type-slogan {
+    font-size: 14px;
+    color: #888;
+    line-height: 1.6;
+  }
+
+  .result-stamp {
+    display: inline-block;
+    border: 3px solid #FF4D2E;
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #FF4D2E;
+    transform: rotate(-6deg);
+    margin-top: 12px;
+    letter-spacing: 2px;
+    opacity: 0.85;
+  }
+
+  .result-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .result-row {
+    background: #FFF8F5;
+    border-radius: 12px;
+    padding: 14px 16px;
+    border-left: 4px solid #FF8C6B;
+  }
+
+  .result-row-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #FF8C6B;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .result-row-text {
+    font-size: 14px;
+    color: #3D2010;
+    line-height: 1.6;
+  }
+
+  .result-radar {
+    margin-bottom: 24px;
+  }
+
+  .result-radar-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #aaa;
+    letter-spacing: 2px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .radar-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .radar-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .radar-bar-label {
+    width: 64px;
+    font-size: 12px;
+    color: #888;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .radar-bar-track {
+    flex: 1;
+    height: 10px;
+    background: #FFE8E0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .radar-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #FFAB90, #FF4D2E);
+    width: 0;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .radar-bar-num {
+    width: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #FF6B4A;
+    flex-shrink: 0;
+  }
+
+  /* 病历本 */
+  .medical-card {
+    background: #FFFEF8;
+    border-radius: 16px;
+    border: 1.5px solid #E8E0CC;
+    padding: 20px;
+    margin-bottom: 24px;
+    font-family: 'Courier New', Courier, monospace;
+    position: relative;
+  }
+
+  .medical-header {
+    text-align: center;
+    border-bottom: 1.5px solid #DDD6C0;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .medical-hospital {
+    font-size: 13px;
+    font-weight: 700;
+    color: #5A4A2A;
+    letter-spacing: 1px;
+  }
+
+  .medical-dept {
+    font-size: 11px;
+    color: #8A7A5A;
+    margin-top: 2px;
+  }
+
+  .medical-info {
+    font-size: 11px;
+    color: #7A6A4A;
+    line-height: 1.8;
+    border-bottom: 1px dashed #DDD6C0;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+
+  .medical-section {
+    margin-bottom: 10px;
+  }
+
+  .medical-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #5A4A2A;
+    margin-bottom: 4px;
+  }
+
+  .medical-section-text {
+    font-size: 12px;
+    color: #6A5A3A;
+    line-height: 1.7;
+    padding-left: 4px;
+  }
+
+  .medical-stamp {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    width: 64px;
+    height: 64px;
+    border: 3px solid rgba(200,50,50,0.6);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(200,50,50,0.7);
+    transform: rotate(-15deg);
+    line-height: 1.3;
+  }
+
+  /* 好友警告 */
+  .friend-warning {
+    background: #FFF3EE;
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid #FFD6C0;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .friend-warning-title {
+    font-size: 11px;
+    color: #FF8C6B;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .friend-warning-text {
+    font-size: 14px;
+    color: #3D2010;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+
+  /* 按钮区 */
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #FF6B4A, #FF4D2E);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 16px rgba(255,77,46,0.30);
+    transition: transform 0.15s;
+  }
+
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 14px;
+    background: #FFF3EE;
+    color: #FF6B4A;
+    font-size: 14px;
+    font-weight: 700;
+    border: 2px solid #FFD6C0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-secondary:hover {
+    background: #FFE8DF;
+    border-color: #FF8C6B;
+  }
+
+  /* 稀有徽章 */
+  .rare-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #FFD700, #FF8C00);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 99px;
+    letter-spacing: 1px;
+    margin-left: 8px;
+    vertical-align: middle;
+    box-shadow: 0 2px 8px rgba(255,180,0,0.4);
+  }
+
+  /* 弹出彩蛋 */
+  .easter-egg-popup {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .easter-egg-popup.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .easter-egg-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px 28px;
+    text-align: center;
+    max-width: 320px;
+    width: 100%;
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .easter-egg-popup.show .easter-egg-box {
+    transform: scale(1);
+  }
+
+  .easter-egg-emoji { font-size: 48px; display: block; margin-bottom: 12px; }
+  .easter-egg-title { font-size: 18px; font-weight: 800; color: #FF4D2E; margin-bottom: 8px; }
+  .easter-egg-text { font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 20px; }
+  .easter-egg-btn {
+    padding: 12px 28px;
+    background: #FF4D2E;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* 分享提示 */
+  .share-tip {
+    background: linear-gradient(135deg, #FFF0EB, #FFE8E0);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    border: 1.5px dashed #FFB8A0;
+  }
+
+  .share-tip-emoji { font-size: 28px; margin-bottom: 8px; }
+  .share-tip-title { font-size: 15px; font-weight: 800; color: #FF4D2E; margin-bottom: 6px; }
+  .share-tip-text { font-size: 13px; color: #888; line-height: 1.6; }
+
+  /* 响应式 */
+  @media (max-width: 360px) {
+    .home-card, .quiz-card, .result-body { padding: 24px 18px; }
+    .result-density-num { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ========== 首页 ========== -->
+  <div class="page active" id="page-home">
+    <div class="home-card">
+      <span class="home-emoji">🦴</span>
+      <div class="home-title">反骨浓度检测</div>
+      <div class="home-sub">
+        检测你体内还剩多少<br>未被社会驯化的野生含量
+      </div>
+      <div class="home-stats">
+        <div class="stat-box">
+          <div class="stat-num">12</div>
+          <div class="stat-label">种人格类型</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">10</div>
+          <div class="stat-label">道灵魂拷问</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">90s</div>
+          <div class="stat-label">完成时间</div>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">▶ 开始检测</button>
+      <div class="home-tip">测试基于荒诞玄学，仅供娱乐</div>
+      <div class="home-warning">⚠ 测后可能想辞职</div>
+    </div>
+  </div>
+
+  <!-- ========== 答题页 ========== -->
+  <div class="page" id="page-quiz">
+    <div class="quiz-header">
+      <div class="quiz-progress-text">
+        <button class="btn-back" id="btn-back" onclick="goBack()" style="display:none">← 上一题</button>
+        <span id="q-current">第 1 题</span>
+        <span id="q-total">共 10 题</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="quiz-card" id="quiz-card">
+      <div class="quiz-qnum" id="q-num">Q 01</div>
+      <div class="quiz-question" id="q-text"></div>
+      <div class="quiz-hint" id="q-hint"></div>
+      <div class="options" id="q-options"></div>
+      <div class="quiz-meta" id="q-meta"></div>
+    </div>
+  </div>
+
+  <!-- ========== 分析页 ========== -->
+  <div class="page" id="page-analyzing">
+    <div class="analyzing-card">
+      <span class="analyzing-icon">⚙️</span>
+      <div class="analyzing-title">正在生成你的反骨报告…</div>
+      <ul class="analyzing-steps" id="analyzing-steps">
+        <li id="step-1">分析你的服从曲线</li>
+        <li id="step-2">检测嘴硬模块</li>
+        <li id="step-3">扫描阴阳怪气基因</li>
+        <li id="step-4">测量精神越狱频率</li>
+        <li id="step-5">计算边界感阈值</li>
+        <li id="step-6">生成专属报告</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ========== 结果页 ========== -->
+  <div class="page" id="page-result">
+
+    <div class="result-card" id="result-card">
+      <div class="result-header">
+        <div class="result-report-no" id="r-report-no">报告编号：RB-2026-0001</div>
+        <div class="result-density-label">反骨浓度</div>
+        <div class="result-density-num" id="r-density">76%</div>
+        <div class="result-vs" id="r-vs">你已超过全国 81% 的人</div>
+      </div>
+
+      <div class="result-body">
+
+        <div class="result-type-section">
+          <span class="result-emoji" id="r-emoji">🐱</span>
+          <div class="result-type-name" id="r-name">温柔造反派</div>
+          <div class="result-type-slogan" id="r-slogan">表面好说话，骨子里我行我素</div>
+          <div class="result-stamp" id="r-stamp">鉴定为高反骨</div>
+        </div>
+
+        <!-- 病历本（提前展示，核心爽点） -->
+        <div class="medical-card" id="r-medical">
+          <div class="medical-header">
+            <div class="medical-hospital">赛博精神康复中心 · 反骨科</div>
+            <div class="medical-dept">REBEL PERSONALITY CLINIC</div>
+          </div>
+          <div class="medical-info" id="r-medical-info">
+            病历号：RB-2026-0001 &nbsp;|&nbsp; 患者代号：温柔造反派<br>
+            就诊日期：2026.05.14 &nbsp;|&nbsp; 主治医师：王主任
+          </div>
+          <div id="r-medical-body">
+            <!-- 动态插入 -->
+          </div>
+          <div class="medical-stamp">反骨科<br>已确诊</div>
+        </div>
+
+        <div class="result-rows" id="r-rows">
+          <!-- 动态插入 -->
+        </div>
+
+        <!-- 六维条形图 -->
+        <div class="result-radar">
+          <div class="result-radar-title">— 反骨六维图 —</div>
+          <div class="radar-bars" id="r-radar">
+            <!-- 动态插入 -->
+          </div>
+        </div>
+
+        <!-- 好友警告 -->
+        <div class="friend-warning">
+          <div class="friend-warning-title">⚠ 好友警告</div>
+          <div class="friend-warning-text" id="r-warning">此人看似温顺，实则拥有独立操作系统</div>
+        </div>
+
+        <!-- 分享提示 -->
+        <div class="share-tip" style="margin-bottom:20px;">
+          <div class="share-tip-emoji">📸</div>
+          <div class="share-tip-title">截图发给朋友</div>
+          <div class="share-tip-text">按下手机截图键，把结果发到群里<br>让朋友也来测一测 → 把这个页面发给他们</div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="result-actions">
+          <button class="btn-primary" onclick="restartQuiz()">🔄 重新测一次</button>
+          <button class="btn-secondary" onclick="showEasterEgg()">🔓 解锁黑化形态</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 彩蛋弹窗 -->
+<div class="easter-egg-popup" id="easter-popup">
+  <div class="easter-egg-box">
+    <span class="easter-egg-emoji" id="egg-emoji">😈</span>
+    <div class="easter-egg-title" id="egg-title">你的黑化形态</div>
+    <div class="easter-egg-text" id="egg-text">触发条件…</div>
+    <button class="easter-egg-btn" onclick="closeEasterEgg()">知道了，我收着</button>
+  </div>
+</div>
+
+
+<script>
+// ========================================
+// 题库
+// ========================================
+const QUESTIONS = [
+  {
+    // Q1：最反骨在 C 位
+    q: "当朋友说「我这是为你好」，你的真实反应是？",
+    hint: "",
+    meta: "说「感谢」的人占了 21%，你猜自己是哪类？",
+    options: [
+      { text: "大脑自动播放反驳小作文（不发出来）", score: { S:-2, M:2, Y:1, E:3, B:1, F:1 } },
+      { text: "认真倾听并感谢，别人好意嘛", score: { S:3, M:0, Y:0, E:0, B:-2, F:2 } },
+      { text: "反问：你自己的人生很成功吗？", score: { S:-3, M:1, Y:2, E:0, B:2, F:-3 } },
+      { text: "表面感谢，回家完全不改", score: { S:-1, M:3, Y:0, E:1, B:1, F:3 } },
+    ]
+  },
+  {
+    // Q2：最反骨在 A 位
+    q: "领导临时通知周末团建，你第一反应是？",
+    hint: "",
+    meta: "只有 11% 的人真的很期待",
+    options: [
+      { text: "打开天气预报，祈祷台风改道", score: { S:-2, M:0, Y:3, E:3, B:1, F:1 } },
+      { text: "好的，期待和大家交流！", score: { S:3, M:-1, Y:0, E:-1, B:-2, F:2 } },
+      { text: "先问能不能请假，再问能不能装病", score: { S:-2, M:1, Y:1, E:1, B:3, F:0 } },
+      { text: "表面微笑，内心已经开始骂街", score: { S:-1, M:3, Y:1, E:2, B:1, F:3 } },
+    ]
+  },
+  {
+    // Q3：最反骨在 D 位
+    q: "被群消息@必须立刻回复，你会？",
+    hint: "",
+    meta: "「收到」党占了 44%",
+    options: [
+      { text: "立即回复，礼貌专业", score: { S:3, M:-1, Y:0, E:-1, B:-1, F:2 } },
+      { text: "装没看见，过两小时再说", score: { S:-2, M:1, Y:2, E:3, B:2, F:1 } },
+      { text: "回个「收到」，实际根本没看", score: { S:0, M:2, Y:1, E:2, B:0, F:3 } },
+      { text: "直接消失，进入低电量模式", score: { S:-3, M:0, Y:1, E:3, B:3, F:0 } },
+    ]
+  },
+  {
+    // Q4：最反骨在 B 位（但换了题义）
+    q: "你最讨厌哪种被安排的感觉？",
+    hint: "",
+    meta: "不同答案代表不同的反骨触发器",
+    options: [
+      { text: "临时改计划，说好的不算数", score: { S:-1, M:1, Y:0, E:1, B:2, F:1 } },
+      { text: "被教育「年轻人要吃苦」", score: { S:-3, M:2, Y:3, E:1, B:2, F:-1 } },
+      { text: "被强行拉去社交，我不想去", score: { S:-2, M:1, Y:1, E:2, B:3, F:1 } },
+      { text: "被别人替我做决定，哪怕是好的", score: { S:-3, M:2, Y:1, E:1, B:3, F:0 } },
+    ]
+  },
+  {
+    // Q5：顺从在 C 位，最反骨分散在 A/D
+    q: "想反抗但不能反抗时，你会怎么办？",
+    hint: "停顿超过 10 秒已被系统记录为反骨证据",
+    meta: "",
+    options: [
+      { text: "发一条「好的呢」然后一个字不改", score: { S:0, M:3, Y:3, E:1, B:1, F:3 } },
+      { text: "在备忘录写 800 字精神遗书（不发）", score: { S:-1, M:3, Y:1, E:3, B:1, F:2 } },
+      { text: "忍一忍，算了，翻篇", score: { S:3, M:1, Y:0, E:0, B:-2, F:3 } },
+      { text: "直接消失，下线进入节能模式", score: { S:-3, M:1, Y:0, E:3, B:3, F:-1 } },
+    ]
+  },
+  {
+    // Q6：顺从在 C 位，最反骨在 A/D
+    q: "别人对你说「你想太多了」，你心里？",
+    hint: "",
+    meta: "74% 的人有过想直接消失的念头",
+    options: [
+      { text: "立刻停止分享任何想法（永久）", score: { S:0, M:2, Y:1, E:3, B:3, F:2 } },
+      { text: "表面笑笑，回头把他删了", score: { S:-2, M:2, Y:2, E:1, B:3, F:3 } },
+      { text: "也许是我太敏感了，反思一下", score: { S:3, M:-1, Y:0, E:0, B:-2, F:1 } },
+      { text: "好，那你来想，你来解决", score: { S:-1, M:3, Y:3, E:1, B:1, F:1 } },
+    ]
+  },
+  {
+    // Q7：顺从在 C 位，最反骨在 A 位
+    q: "老板问「这个能加班吗？」，你怎么回？",
+    hint: "",
+    meta: "只有 8% 的人直接说不行",
+    options: [
+      { text: "「不行，我有事」（斩钉截铁）", score: { S:-3, M:-1, Y:0, E:0, B:3, F:-2 } },
+      { text: "嘴上「好的」，心里「凭什么」", score: { S:-1, M:3, Y:1, E:2, B:0, F:3 } },
+      { text: "没问题！（发自内心）", score: { S:3, M:0, Y:0, E:-1, B:-3, F:1 } },
+      { text: "「我尽量，但不一定」（边界模糊版）", score: { S:-1, M:2, Y:1, E:1, B:2, F:2 } },
+    ]
+  },
+  {
+    // Q8：顺从在 C 位，最反骨分散
+    q: "如果你的反骨是个实体，它更像什么？",
+    hint: "",
+    meta: "这题没有标准答案，但有更像你的那个",
+    options: [
+      { text: "一台拒绝更新的系统，我就不更", score: { S:-2, M:3, Y:1, E:1, B:3, F:1 } },
+      { text: "一颗爆米花，平时稳，一旦热就炸", score: { S:-3, M:1, Y:1, E:2, B:2, F:-1 } },
+      { text: "一根没拧紧的螺丝，松但还在", score: { S:-1, M:2, Y:1, E:1, B:1, F:1 } },
+      { text: "一只假装上班的猫，人在心不在", score: { S:0, M:2, Y:1, E:3, B:1, F:3 } },
+    ]
+  },
+  {
+    // Q9：顺从在 C 位，最反骨在 A 位
+    q: "亲戚在饭桌上追问「工资多少 / 什么时候结婚」，你？",
+    hint: "",
+    meta: "含糊党是最大多数",
+    options: [
+      { text: "起身去厕所，再也没回那桌", score: { S:-3, M:0, Y:1, E:3, B:3, F:-1 } },
+      { text: "反问：「你呢？收入多少？」", score: { S:-2, M:2, Y:3, E:0, B:3, F:0 } },
+      { text: "老实回答，问了就说", score: { S:3, M:-1, Y:0, E:-1, B:-3, F:2 } },
+      { text: "含糊带过，「还行还行」", score: { S:0, M:1, Y:0, E:1, B:1, F:3 } },
+    ]
+  },
+  {
+    // Q10：最反骨在 C 位，顺从在 B 位
+    q: "看到明显不公平的事，你？",
+    hint: "最后一题，请诚实作答",
+    meta: "这题各选项分布最均匀，没有正确答案",
+    options: [
+      { text: "心里愤怒，但不说，默默记着", score: { S:1, M:3, Y:1, E:2, B:0, F:3 } },
+      { text: "不关我的事，我看看就行", score: { S:2, M:0, Y:0, E:1, B:-1, F:2 } },
+      { text: "直接说出来，得罪也无所谓", score: { S:-3, M:-1, Y:0, E:-1, B:3, F:-3 } },
+      { text: "阴阳几句，让对方自己领悟", score: { S:-1, M:2, Y:3, E:0, B:1, F:1 } },
+    ]
+  }
+];
+
+// ========================================
+// 12 种结果
+// ========================================
+const RESULTS = [
+  {
+    id: "gentle-rebel",
+    name: "温柔造反派",
+    emoji: "🌊",
+    slogan: "表面好说话，骨子里我行我素",
+    stamp: "鉴定为　高反骨",
+    color: "#FF6B4A",
+    rows: [
+      { label: "危险等级", text: "★★★☆☆　表面安全，内部高温" },
+      { label: "伪装形态", text: "好说话的人，配合度一流" },
+      { label: "真实内核", text: "可以配合，但你别想控制我" },
+      { label: "反骨描述", text: "你的反骨不是爆炸型，而是绕路型。你很少当场翻脸，但会默默修改路线。你讨厌「为你好」包装控制欲。你的精神口头禅：「行，但我不一定照做。」" },
+      { label: "反骨触发器", text: "被催 / 被管 / 被道德绑架 / 被临时通知" },
+      { label: "隐藏技能", text: "微笑拒绝、精神下线、选择性失忆" },
+      { label: "今日建议", text: "可以不发疯，但不要委屈到变形" },
+    ],
+    medical: {
+      complaint: "我没事，我只是不想被你管。",
+      history: "患者自幼表现为「表面顺从、内部抗议」状态。每被强迫一次，反骨浓度上升3%。至今未能驯化成功。",
+      symptoms: ["慢性微笑型不服症", "间歇性边界刺猬综合征", "选择性失聪（领导画饼时）", "突发性精神越狱（开会中）"],
+      suggestion: "暂不建议治疗。该患者属于稳定型反骨，对其本人及社会无害，建议放归自然。"
+    },
+    warning: "此人看似温顺，实则拥有独立操作系统",
+    black: { emoji: "😤", title: "礼貌型审判官", text: "你看起来很温和，其实在心里给所有人打分。被打断 3 次后，你会开启内部评分系统，礼貌地将对方归入「已失去信任」名单。" }
+  },
+  {
+    id: "low-battery-cat",
+    name: "低电量反骨猫",
+    emoji: "🐈",
+    slogan: "表面很乖，实际只是懒得反抗",
+    stamp: "鉴定为　静默型反骨",
+    color: "#FF8C6B",
+    rows: [
+      { label: "危险等级", text: "★★☆☆☆　平时无害，真急了秒失联" },
+      { label: "伪装形态", text: "温和、好说话、配合度高" },
+      { label: "真实内核", text: "我不是在妥协，我只是在节能" },
+      { label: "反骨描述", text: "你不是不想反抗，是真的没电了。社会规训太多，你选择关闭一部分自己。一旦真的被惹急，不会大吵，会直接消失——删掉、辞掉、搬走。" },
+      { label: "反骨触发器", text: "长时间消耗 / 被反复打扰 / 没有独处时间" },
+      { label: "隐藏技能", text: "装睡、已读不回、突然请假三天" },
+      { label: "今日建议", text: "今天可以不回任何消息" },
+    ],
+    medical: {
+      complaint: "我很好，我只是电量不足。",
+      history: "患者长期处于「低功耗运行模式」。表面上配合一切，实则核心系统处于待机。一旦遭遇持续消耗，将自动启动「断联保护机制」。",
+      symptoms: ["慢性电量焦虑症", "强制节能模式综合征", "消失性自我保护反应", "已读不回免疫性增强"],
+      suggestion: "建议减少无效社交输入。该患者不是冷漠，只是在充电。"
+    },
+    warning: "他不是没看到，他只是在充电，别打扰",
+    black: { emoji: "🌑", title: "永久离线神兽", text: "不是关机，是从此不再开机。当一切消耗超过上限，他会静静地从所有人的列表里蒸发，留下一个「已注销」。" }
+  },
+  {
+    id: "yin-yang-machine",
+    name: "阴阳怪气永动机",
+    emoji: "☯️",
+    slogan: "不正面冲突，但每句话都能让空气降温",
+    stamp: "鉴定为　语言系危险分子",
+    color: "#E84393",
+    rows: [
+      { label: "危险等级", text: "★★★★☆　近距离接触请保持礼貌" },
+      { label: "伪装形态", text: "嘴很甜、很会说话、情商高" },
+      { label: "真实内核", text: "我不会骂你，但你会自己消化三天" },
+      { label: "反骨描述", text: "你的武器是语言。一句「真有你的」能让对方反思一个礼拜。你不是恶意，只是受不了蠢货逻辑。你的标点符号里藏着刀。" },
+      { label: "反骨触发器", text: "被高人一等的语气说话 / 爹味发言 / 被无视" },
+      { label: "隐藏技能", text: "微表情杀人、一字千斤、标点符号刺客" },
+      { label: "今日建议", text: "今天少阴阳两次，省点元气给自己" },
+    ],
+    medical: {
+      complaint: "我只是说了实话而已。",
+      history: "患者语言系统已完成三次进化。目前处于「被动攻击巅峰态」。据周围人描述，其一个「呵」字可令对方沉默数日。",
+      symptoms: ["慢性阴阳输出症", "主动被动攻击混合综合征", "标点符号武器化使用倾向", "高频「哦」字发射症"],
+      suggestion: "建议远离低智水平讨论。该患者的技能在高密度蠢货环境下过载风险极高。"
+    },
+    warning: "和他说话前请检查自己的逻辑是否在线",
+    black: { emoji: "🗡️", title: "标点符号狙击手", text: "一个句号杀死对话，一个「哦」终结关系。你的黑化不是爆发，是精准的语言手术刀，让对方在笑声中被开膛。" }
+  },
+  {
+    id: "fake-obedient",
+    name: "职场假性顺民",
+    emoji: "💼",
+    slogan: "会议里频频点头，心里已经把公司重组三遍",
+    stamp: "鉴定为　高级伪装体",
+    color: "#FF6B4A",
+    rows: [
+      { label: "危险等级", text: "★★★☆☆　随时可能消失" },
+      { label: "伪装形态", text: "靠谱、配合、好同事、按时打卡" },
+      { label: "真实内核", text: "我能演 8 小时，下班跟你不熟" },
+      { label: "反骨描述", text: "你白天是模范员工，晚上是职场逃犯。你不会硬刚老板，但每天都在心里写辞职信。你的隐藏属性是「精神离职」——人在工位，魂已三亚。" },
+      { label: "反骨触发器", text: "强制加班 / 形式主义 / 周末团建" },
+      { label: "隐藏技能", text: "表情管理、摸鱼伪装、假装在思考" },
+      { label: "今日建议", text: "晚上 6 点准时关闭工作微信" },
+    ],
+    medical: {
+      complaint: "我状态挺好的，就是有点想辞职。",
+      history: "患者长期处于「人在单位，心在三亚」的分裂运行状态。体检发现其微表情管理能力超出常人 3 个标准差，属高度伪装型反骨。",
+      symptoms: ["慢性精神离职综合征", "会议点头多动症", "间歇性摸鱼欲望爆发", "辞职信积压性便秘症"],
+      suggestion: "建议适当展示真实情绪。该患者的能量主要用于伪装，造成不必要的内耗。"
+    },
+    warning: "他随时可能消失，已备好离职申请",
+    black: { emoji: "🤫", title: "会议沉默杀手", text: "整场会议一言不发，但你能感觉到他在评分。他离开后，会议纪要里你的名字会神秘地消失。" }
+  },
+  {
+    id: "soul-escape",
+    name: "精神越狱惯犯",
+    emoji: "🌀",
+    slogan: "肉身在场，灵魂常年在外逃亡",
+    stamp: "鉴定为　高度游离状态",
+    color: "#7B61FF",
+    rows: [
+      { label: "危险等级", text: "★★★★☆　此人虽在，不保证有效接收" },
+      { label: "伪装形态", text: "在听 / 在工作 / 在参与" },
+      { label: "真实内核", text: "我没在听，我在另一个宇宙" },
+      { label: "反骨描述", text: "开会时你眼神聚焦，其实在想晚饭吃什么。聚餐时你点头微笑，其实在重温昨晚的剧。你的灵魂随时可以跑路，肉身只是被借用的容器。" },
+      { label: "反骨触发器", text: "枯燥会议 / 长辈说教 / 强制互动" },
+      { label: "隐藏技能", text: "眼神虚焦、微笑点头、假装思考" },
+      { label: "今日建议", text: "今天放过自己的灵魂，不用假装投入" },
+    ],
+    medical: {
+      complaint: "我在，我就是不太在。",
+      history: "患者灵魂出窍频率异常。据家属描述，有时叫名字三声才有反应，且反应内容与当前场景无关。精神流浪指数：极高。",
+      symptoms: ["慢性灵魂游离症", "眼神虚焦性逃逸反应", "强制参与过敏综合征", "会议内容自动过滤症"],
+      suggestion: "建议减少强制性社交场合。该患者在自由状态下灵魂回归率可达 95%。"
+    },
+    warning: "人在，不保证听到，不保证在意",
+    black: { emoji: "🌌", title: "维度跳跃者", text: "他不只是走神，他已经进入了另一个频道。你试图拉他回来，他礼貌地看着你，然后继续在平行宇宙里生活。" }
+  },
+  {
+    id: "boundary-hedgehog",
+    name: "边界感刺猬",
+    emoji: "🦔",
+    slogan: "平时温和，一旦有人越界，瞬间三百根尖刺",
+    stamp: "鉴定为　边界高压类型",
+    color: "#FF8C00",
+    rows: [
+      { label: "危险等级", text: "★★★★☆　平时无害，越界秒变危险" },
+      { label: "伪装形态", text: "温柔、安静、好相处" },
+      { label: "真实内核", text: "你只能进到这里，再多一步我炸了" },
+      { label: "反骨描述", text: "你不是难相处，你是非常清楚自己要什么。你能容忍很多，但不能容忍越界。你的反应不是渐进的，是突然的——别人觉得你翻脸快，其实你已经忍很久了。" },
+      { label: "反骨触发器", text: "偷看手机 / 未经允许拿东西 / 强迫分享" },
+      { label: "隐藏技能", text: "突然冷淡、划清关系、永久拉黑" },
+      { label: "今日建议", text: "你的拒绝是合理的，不需要解释" },
+    ],
+    medical: {
+      complaint: "我只是想要我的空间而已。",
+      history: "患者边界感发育异常健全。外部人员进入其安全距离时，防御系统自动激活，攻击力从 5 瞬间升至 100，无中间过渡。",
+      symptoms: ["慢性领地意识综合征", "突发性边界启动反应", "持续性私人空间捍卫症", "永久性越界记忆保留"],
+      suggestion: "无需治疗。该患者的边界感保护了其心理生态，请周围人自行调整行为。"
+    },
+    warning: "他温柔是有限度的，过界只需一秒",
+    black: { emoji: "⚡", title: "拉黑机器", text: "不警告，不解释，不给机会。一旦超过阈值，下一秒你就消失在他的世界里，永久，不可逆。" }
+  },
+  {
+    id: "reverse-robot",
+    name: "反向服从机器人",
+    emoji: "🤖",
+    slogan: "你越命令，他越卡顿；你越催，他越关机",
+    stamp: "鉴定为　逆向响应体",
+    color: "#4CAF50",
+    rows: [
+      { label: "危险等级", text: "★★★★★　命令口气等于自毁" },
+      { label: "伪装形态", text: "「可以谈」" },
+      { label: "真实内核", text: "你用命令的口气，我连呼吸都不想" },
+      { label: "反骨描述", text: "同样一件事，请你帮忙你愿意，命令你做你立刻反向操作。你不是讨厌做事，你是讨厌被命令做事。你的反骨由「权威感」激活。" },
+      { label: "反骨触发器", text: "命令式语气 / 「必须」「立刻」/ 不解释就安排" },
+      { label: "隐藏技能", text: "拖延式抗议、反向执行、装傻装不会" },
+      { label: "今日建议", text: "试试在被命令前先自己主动做" },
+    ],
+    medical: {
+      complaint: "我不是不做，我只是不想被命令做。",
+      history: "患者对命令式指令存在先天性排斥。研究发现，语气越强硬，其执行效率下降曲线越陡峭。建议使用「你能帮我吗」替代「你去做」。",
+      symptoms: ["命令式语言过敏性皮炎（心理版）", "强制催促逃逸综合征", "反向服从自动激活症", "权威感过敏反应"],
+      suggestion: "改变沟通方式可立竿见影。该患者对平等式请求响应率高达 90%。"
+    },
+    warning: "千万别用命令口气，否则进入死机状态",
+    black: { emoji: "🔄", title: "故意不会的人", text: "你越急，他越「这个我真不会」。不是真不会，是你的语气让他决定不会。" }
+  },
+  {
+    id: "order-breaker",
+    name: "野生秩序破坏者",
+    emoji: "🌪️",
+    slogan: "不是讨厌规则，只是讨厌没道理的规则",
+    stamp: "鉴定为　规则审判型",
+    color: "#FF4D2E",
+    rows: [
+      { label: "危险等级", text: "★★★★☆　一旦发现漏洞必须指出" },
+      { label: "伪装形态", text: "理性、爱思考、有原则" },
+      { label: "真实内核", text: "你说不出为什么，那我凭什么听你的" },
+      { label: "反骨描述", text: "你不是反对所有规则，你只是反对「因为一直这样所以要这样」的规则。你的存在让很多组织头疼，但也让很多事变得更合理。" },
+      { label: "反骨触发器", text: "「按规定」「按惯例」「一直都这样」" },
+      { label: "隐藏技能", text: "刨根问底、提出尴尬问题、找出逻辑漏洞" },
+      { label: "今日建议", text: "保留你的怀疑精神，它很贵重" },
+    ],
+    medical: {
+      complaint: "我只是想知道为什么。",
+      history: "患者自幼对规则存在先天性质疑倾向。「为什么」发射频率远超同龄人。目前已进化为能用三个问题让制度崩溃的高级形态。",
+      symptoms: ["慢性规则质疑综合征", "「凭什么」高频发作症", "惯例抗拒性过敏反应", "制度漏洞自动识别能力"],
+      suggestion: "建议进入需要制度优化的行业。该患者的技能在合适环境下是稀缺资产。"
+    },
+    warning: "和他制定规则前请确保规则有道理",
+    black: { emoji: "⚖️", title: "制度审判员", text: "把所有规则反向拆解，在全体会议上礼貌地公开让制定者无法回答。" }
+  },
+  {
+    id: "home-philosopher",
+    name: "窝里横哲学家",
+    emoji: "🎭",
+    slogan: "对外礼貌，对熟人输出大量人生批判",
+    stamp: "鉴定为　选择性输出型",
+    color: "#9C27B0",
+    rows: [
+      { label: "危险等级", text: "★★★☆☆　对外无害，对内有杀伤力" },
+      { label: "伪装形态", text: "成熟、稳重、有教养、很好说话" },
+      { label: "真实内核", text: "只在安全的人面前说真话" },
+      { label: "反骨描述", text: "陌生人面前你温和有礼，亲近的人面前嘴炮模式自动开启。你不是欺负熟人，你只是只在安全的地方敢说真话。这是反骨的选择性释放。" },
+      { label: "反骨触发器", text: "朋友决策蠢 / 家人不长记性 / 伴侣不理解" },
+      { label: "隐藏技能", text: "嘴炮、翻旧账、一针见血" },
+      { label: "今日建议", text: "对最亲近的人也留一点温柔" },
+    ],
+    medical: {
+      complaint: "我对外人很好的，就是对家人比较直。",
+      history: "患者存在明显的「对外礼貌、对内放电」行为模式。检测发现其在亲密关系中的语言攻击力是社交场合的 4.7 倍。",
+      symptoms: ["对内语言高压综合征", "亲密关系真实自我释放症", "选择性边界感薄弱反应", "熟人嘴炮模式自动激活"],
+      suggestion: "建议平衡内外输出强度。你对熟人说真话是信任，但量要控制。"
+    },
+    warning: "对外超乖，对你越凶代表越把你当自己人",
+    black: { emoji: "🏆", title: "家庭辩论冠军", text: "一场饭局能把所有人辩到无语。你占理，你也知道你占理，他们也知道。" }
+  },
+  {
+    id: "silent-rebel",
+    name: "已读不回叛逆体",
+    emoji: "📵",
+    slogan: "用沉默表达态度，用消失维护尊严",
+    stamp: "鉴定为　被动抵抗专家",
+    color: "#607D8B",
+    rows: [
+      { label: "危险等级", text: "★★★★☆　拒绝方式超级干净利落" },
+      { label: "伪装形态", text: "忙、有事、最近不在" },
+      { label: "真实内核", text: "我不想理你，但懒得告诉你原因" },
+      { label: "反骨描述", text: "你的反抗方式不是吵架，是消失。你不解释、不反驳、不澄清。「不回应」就是最大的回应。这种反骨需要极强的心理建设。" },
+      { label: "反骨触发器", text: "被冒犯但不想吵 / 关系到期 / 累了" },
+      { label: "隐藏技能", text: "冷处理、蒸发式结束关系、静默断联" },
+      { label: "今日建议", text: "你的沉默已经表达完毕，可以休息了" },
+    ],
+    medical: {
+      complaint: "我没事，就是不想回。",
+      history: "患者已读不回记录在过去 30 天内累计 247 次。经分析，并非遗忘，属主动式沉默型反骨。消失技能熟练度：满级。",
+      symptoms: ["慢性已读不回症", "消失式关系处理综合征", "解释欲彻底消除反应", "沉默表态高效转化能力"],
+      suggestion: "建议偶尔说一下原因，对方可能真的不知道哪里错了。"
+    },
+    warning: "他不回不是没看到，是看到了不想回",
+    black: { emoji: "👻", title: "电子蒸发术士", text: "全网消失，无迹可寻。不拉黑，不解释，就是让你找不到。" }
+  },
+  {
+    id: "pressure-cooker",
+    name: "高压锅型人类",
+    emoji: "💣",
+    slogan: "平时稳定，一旦压力过载，会随机发疯",
+    stamp: "鉴定为　临界型危险人格",
+    color: "#F44336",
+    rows: [
+      { label: "危险等级", text: "★★★★★　接近临界点时请勿靠近" },
+      { label: "伪装形态", text: "靠谱、稳定、能扛事的那个人" },
+      { label: "真实内核", text: "我撑得住，撑到爆炸为止" },
+      { label: "反骨描述", text: "你不是没情绪，你只是不愿展示。你能承担很多，但你的承担有上限。一旦超过临界点，反应会非常剧烈——突然辞职、突然消失、突然不再联系。" },
+      { label: "反骨触发器", text: "被持续压榨 / 没人理解 / 没有出口" },
+      { label: "隐藏技能", text: "忍耐（有期限），一旦爆发后患无穷" },
+      { label: "今日建议", text: "今天可以哭一次，压力要找出口" },
+    ],
+    medical: {
+      complaint: "我没事，不要问了。",
+      history: "患者情绪压缩能力异常强大，但内部压力检测显示已达 97%。建议立即进行情绪减压操作，否则预测 T+14 天内将发生不可控释放。",
+      symptoms: ["慢性情绪压缩过载症", "外部稳定内部高压综合征", "临界爆发前夕无征兆综合征", "「我没事」反复发作症"],
+      suggestion: "紧急建议：允许自己脆弱一次。该患者不是强大，是在透支。"
+    },
+    warning: "他说没事的时候最危险，请密切关注",
+    black: { emoji: "💥", title: "定时炸弹", text: "安静地走到爆炸前一秒。没有警告，没有预兆，只有一个「我要消失一段时间」，然后再也没有然后。" }
+  },
+  {
+    id: "born-rebel",
+    name: "天生不服管理型",
+    emoji: "🔥",
+    slogan: "不是非要赢，只是不想被安排",
+    stamp: "鉴定为　终极反骨认证",
+    color: "#FF1744",
+    rows: [
+      { label: "危险等级", text: "★★★★★　不可驯化，建议放养" },
+      { label: "伪装形态", text: "（基本不伪装）" },
+      { label: "真实内核", text: "我是我，你是你，别想合并" },
+      { label: "反骨描述", text: "你从小就有反抗基因。老师让做的偏不做，父母让别做的偏要做。长大后你也很难融入任何「集体规训」。你的天赋是独立，你的代价是孤独。" },
+      { label: "反骨触发器", text: "被安排 / 被定义 / 被分类 / 被说你应该怎样" },
+      { label: "隐藏技能", text: "自由意志、独立判断、拒绝解释" },
+      { label: "今日建议", text: "你的不合群不是缺点，是版本特性" },
+    ],
+    medical: {
+      complaint: "别管我，我自己来。",
+      history: "患者天生携带高浓度反骨基因，经社会化驯化程序多次尝试均以失败告终。目前已确认：不可驯化，不建议强行改造。",
+      symptoms: ["天生抗管理性基因表达", "被安排自动排斥综合征", "标签过敏性皮炎（心理版）", "规训失效性慢性反应"],
+      suggestion: "放弃改造。建议将该患者置于高自由度环境，其创造力将超出预期。"
+    },
+    warning: "别想改造他，那是浪费你的时间和他的耐心",
+    black: { emoji: "🌋", title: "完全失控状态", text: "当所有规则都试图约束他，他会选择掀翻桌子。不是冲动，是深思熟虑后的选择：我宁愿输，也不接受被控制的赢。" }
+  }
+];
+
+// ========================================
+// 状态
+// ========================================
+let currentQ = 0;
+let scores = { S:0, M:0, Y:0, E:0, B:0, F:0 };
+let answers = [];
+let easterEggTimeout = null;
+let advanceTimer = null;
+let quizQuestions = [];  // 本次随机排列的题目
+let quizOptions = [];    // 本次每题随机排列的选项
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 答题中彩蛋文案
+const QUIZ_METAS = [
+  "📊 已有 68% 的人也感同身受",
+  "🔍 系统检测到你的反骨信号…",
+  "💡 不同选择代表不同的人格倾向，没有对错",
+  "👀 你停留超过 8 秒了，反骨值 +1",
+  "📝 答案已加密传输至反骨数据库",
+  "🌡 你的反骨浓度正在波动…",
+  "⚙ 正在校准你的边界感阈值",
+  "🎯 这题真的很准，仔细想想",
+  "📡 已记录，继续",
+  "✨ 快了快了，结果马上出来"
+];
+
+// ========================================
+// 首页 → 开始
+// ========================================
+function startQuiz() {
+  currentQ = 0;
+  scores = { S:0, M:0, Y:0, E:0, B:0, F:0 };
+  answers = [];
+  clearTimeout(advanceTimer);
+  // 每次开始：随机打乱题目顺序，每题选项也随机排列
+  quizQuestions = shuffle(QUESTIONS);
+  quizOptions = quizQuestions.map(q => shuffle(q.options));
+  showPage("page-quiz");
+  renderQuestion();
+}
+
+// ========================================
+// 渲染题目
+// ========================================
+function renderQuestion() {
+  const q = quizQuestions[currentQ];
+  const opts = quizOptions[currentQ];
+  const total = quizQuestions.length;
+
+  document.getElementById("q-current").textContent = `第 ${currentQ + 1} 题`;
+  document.getElementById("q-total").textContent = `共 ${total} 题`;
+  document.getElementById("q-num").textContent = `Q ${String(currentQ + 1).padStart(2, "0")}`;
+  document.getElementById("q-text").textContent = q.q;
+  document.getElementById("q-hint").textContent = q.hint || "";
+  document.getElementById("q-hint").style.display = q.hint ? "block" : "none";
+  document.getElementById("progress-fill").style.width = `${(currentQ / total) * 100}%`;
+
+  // 题目元信息（彩蛋）
+  const metaEl = document.getElementById("q-meta");
+  metaEl.textContent = q.meta || QUIZ_METAS[currentQ] || "";
+
+  // 上一题按钮：第 1 题隐藏，其余显示
+  document.getElementById("btn-back").style.display = currentQ > 0 ? "inline" : "none";
+
+  // 选项（使用本次随机排列的选项数组）
+  const optionsEl = document.getElementById("q-options");
+  optionsEl.innerHTML = "";
+  opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = `${["A","B","C","D"][i]}. ${opt.text}`;
+    // 返回时恢复高亮
+    if (answers[currentQ] === i) btn.classList.add("selected");
+    btn.onclick = () => selectOption(i, btn);
+    optionsEl.appendChild(btn);
+  });
+
+  // 卡片动画
+  const card = document.getElementById("quiz-card");
+  card.style.animation = "none";
+  requestAnimationFrame(() => { card.style.animation = "slideIn 0.3s ease"; });
+}
+
+// ========================================
+// 选择选项
+// ========================================
+function selectOption(idx, btn) {
+  // 取消上一次还没执行的跳题（防止快速点击乱序）
+  clearTimeout(advanceTimer);
+
+  // 高亮
+  document.querySelectorAll(".option").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+
+  // 如果这道题之前答过（返回后重新选），先撤销旧分
+  if (answers[currentQ] !== undefined) {
+    const oldOpt = quizOptions[currentQ][answers[currentQ]];
+    Object.keys(oldOpt.score).forEach(k => { scores[k] -= oldOpt.score[k]; });
+  }
+
+  // 写入新分和答案
+  const opt = quizOptions[currentQ][idx];
+  Object.keys(opt.score).forEach(k => { scores[k] += opt.score[k]; });
+  answers[currentQ] = idx;
+
+  // 第 5 题彩蛋：前 5 题都选同一个位置
+  if (currentQ === 4) {
+    const firstFive = answers.slice(0, 5);
+    if (firstFive.length === 5 && firstFive.every(a => a === firstFive[0])) {
+      const posName = ["A","B","C","D"][firstFive[0]];
+      showEasterEggPopup("🫥", "规律检测！", `系统发现你前 5 题全选了 ${posName}。\n反骨科提示：这种规律性可能影响检测准确度，请认真作答。`);
+    }
+  }
+
+  // 延迟跳下一题
+  advanceTimer = setTimeout(() => {
+    currentQ++;
+    if (currentQ < QUESTIONS.length) {
+      renderQuestion();
+    } else {
+      showAnalyzing();
+    }
+  }, 380);
+}
+
+// ========================================
+// 返回上一题
+// ========================================
+function goBack() {
+  if (currentQ === 0) return;
+  // 取消正在倒计时的自动跳题
+  clearTimeout(advanceTimer);
+  // 撤销当前题已选的分（如果答过）
+  if (answers[currentQ] !== undefined) {
+    const opt = quizOptions[currentQ][answers[currentQ]];
+    Object.keys(opt.score).forEach(k => { scores[k] -= opt.score[k]; });
+    delete answers[currentQ];
+  }
+  currentQ--;
+  renderQuestion();
+}
+
+// ========================================
+// 分析动画
+// ========================================
+function showAnalyzing() {
+  showPage("page-analyzing");
+  const steps = document.querySelectorAll("#analyzing-steps li");
+  steps.forEach(s => s.classList.remove("done"));
+  steps.forEach((s, i) => {
+    setTimeout(() => { s.classList.add("done"); }, 500 + i * 500);
+  });
+  setTimeout(() => { showResult(); }, 500 + steps.length * 500 + 300);
+}
+
+// ========================================
+// 计算结果
+// ========================================
+function calcDensity() {
+  // 归一化 S 到 0-100（S 越低反骨越高）
+  // 原始分范围约 -9 到 +9
+  const normalize = (val, min, max) => Math.round(Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)));
+  const dims = {
+    S: normalize(scores.S, -9, 9),
+    M: normalize(scores.M, -4, 9),
+    Y: normalize(scores.Y, -1, 10),
+    E: normalize(scores.E, -4, 10),
+    B: normalize(scores.B, -5, 10),
+    F: normalize(scores.F, -4, 10),
+  };
+  // 反骨浓度 = (M + Y + E + B + F*0.5 - S*1.5) / 4.5 + 50 (粗略)
+  let raw = (dims.M + dims.Y + dims.E + dims.B + dims.F * 0.5 - dims.S * 1.5) / 4.5 + 40;
+  const density = Math.round(Math.max(5, Math.min(98, raw)));
+  return { density, dims };
+}
+
+function matchResult(dims) {
+  const { S, M, Y, E, B, F } = dims;
+  const RS = 100 - S;  // 反服从度：S 越低越高
+  const RF = 100 - F;  // 直接表达：F 越低越不藏
+  const RE = 100 - E;  // 留场度：E 越低越不逃跑
+
+  const candidates = [
+    // 温柔造反派：伪装主导 + 中等阴阳 + 中等不服从（藏着但有感觉）
+    { id: "gentle-rebel",      s: F*0.40 + Y*0.30 + RS*0.30 },
+    // 低电量反骨猫：逃逸主导 + 高伪装 + 低嘴硬（静静地跑，不出声）
+    { id: "low-battery-cat",   s: E*0.45 + F*0.30 + (100-M)*0.25 },
+    // 阴阳怪气永动机：阴阳压倒性主导（60%），嘴硬配合
+    { id: "yin-yang-machine",  s: Y*0.60 + M*0.25 + F*0.15 },
+    // 职场假性顺民：唯一靠高 S 赢的类型，配合高伪装
+    { id: "fake-obedient",     s: S*0.55 + F*0.30 + E*0.15 },
+    // 精神越狱惯犯：逃逸主导 + 低服从 + 低伪装（公开摆烂不藏）
+    { id: "soul-escape",       s: E*0.50 + RS*0.30 + RF*0.20 },
+    // 边界感刺猬：边界主导 + 嘴硬（有边界且说出来）
+    { id: "boundary-hedgehog", s: B*0.50 + M*0.35 + RS*0.15 },
+    // 反向服从机器人：边界主导 + 低逃逸（在场对抗，不是逃跑）
+    { id: "reverse-robot",     s: B*0.50 + RE*0.35 + RS*0.15 },
+    // 野生秩序破坏者：阴阳+嘴硬+边界三者均衡高
+    { id: "order-breaker",     s: Y*0.34 + M*0.33 + B*0.33 },
+    // 窝里横哲学家：阴阳主导 + 中等服从 + 低逃逸（不跑，留着怼）
+    { id: "home-philosopher",  s: Y*0.45 + S*0.35 + RE*0.20 },
+    // 已读不回叛逆体：边界主导 + 高伪装 + 低嘴硬（静默消失，不是逃跑）
+    { id: "silent-rebel",      s: B*0.45 + F*0.30 + (100-M)*0.25 },
+    // 高压锅型人类：嘴硬+逃逸均衡高 + 不服从（内部积压，迟早炸）
+    { id: "pressure-cooker",   s: M*0.40 + E*0.40 + RS*0.20 },
+    // 天生不服管理型：不服从主导 + 不伪装（公开不服，不藏）
+    { id: "born-rebel",        s: RS*0.50 + RF*0.35 + M*0.15 },
+  ];
+
+  // 加入 ±6 随机扰动：防止中间分值永远倒向同一类型，增加惊喜感
+  candidates.forEach(c => { c.s += (Math.random() - 0.5) * 12; });
+  candidates.sort((a, b) => b.s - a.s);
+  return RESULTS.find(r => r.id === candidates[0].id);
+}
+
+// ========================================
+// 显示结果
+// ========================================
+function showResult() {
+  const { density, dims } = calcDensity();
+  const result = matchResult(dims);
+
+  // 报告编号
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  const rand = Math.random().toString(36).substring(2,6).toUpperCase();
+  const reportNo = `RB-${dateStr}-${rand}`;
+
+  // 超过比例
+  let vsPercent;
+  if (density >= 90) vsPercent = 95 + Math.floor(Math.random() * 4);
+  else if (density >= 75) vsPercent = 80 + Math.floor((density - 75) * 1.2);
+  else if (density >= 55) vsPercent = 55 + Math.floor((density - 55) * 1.25);
+  else if (density >= 35) vsPercent = 25 + Math.floor((density - 35) * 1.5);
+  else vsPercent = 5 + Math.floor(density * 0.57);
+  vsPercent = Math.min(99, Math.max(1, vsPercent));
+
+  // 填充页面
+  document.getElementById("r-report-no").textContent = `报告编号：${reportNo}`;
+  document.getElementById("r-density").textContent = `${density}%`;
+  document.getElementById("r-vs").textContent = `你已超过全国 ${vsPercent}% 的人`;
+  document.getElementById("r-emoji").textContent = result.emoji;
+  document.getElementById("r-name").textContent = result.name;
+  document.getElementById("r-slogan").textContent = result.slogan;
+  document.getElementById("r-stamp").textContent = result.stamp;
+  document.getElementById("r-warning").textContent = result.warning;
+
+  // 信息行
+  const rowsEl = document.getElementById("r-rows");
+  rowsEl.innerHTML = result.rows.map(row => `
+    <div class="result-row">
+      <div class="result-row-label">${row.label}</div>
+      <div class="result-row-text">${row.text}</div>
+    </div>
+  `).join("");
+
+  // 六维条形图
+  const dimNames = { S:"服从度", M:"嘴硬值", Y:"阴阳怪气", E:"精神越狱", B:"边界感", F:"表面乖巧" };
+  const radarEl = document.getElementById("r-radar");
+  radarEl.innerHTML = Object.keys(dimNames).map(k => `
+    <div class="radar-bar-row">
+      <div class="radar-bar-label">${dimNames[k]}</div>
+      <div class="radar-bar-track">
+        <div class="radar-bar-fill" data-val="${dims[k]}"></div>
+      </div>
+      <div class="radar-bar-num">${dims[k]}</div>
+    </div>
+  `).join("");
+
+  // 病历本
+  const m = result.medical;
+  const today = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+  document.getElementById("r-medical-info").innerHTML =
+    `病历号：${reportNo}&nbsp;|&nbsp;患者代号：${result.name}<br>就诊日期：${today}&nbsp;|&nbsp;主治医师：王主任`;
+  document.getElementById("r-medical-body").innerHTML = `
+    <div class="medical-section">
+      <div class="medical-section-title">【主诉】</div>
+      <div class="medical-section-text">${m.complaint}</div>
+    </div>
+    <div class="medical-section">
+      <div class="medical-section-title">【现病史】</div>
+      <div class="medical-section-text">${m.history}</div>
+    </div>
+    <div class="medical-section">
+      <div class="medical-section-title">【症状】</div>
+      <div class="medical-section-text">${m.symptoms.map(s => `▸ ${s}`).join("<br>")}</div>
+    </div>
+    <div class="medical-section">
+      <div class="medical-section-title">【建议】</div>
+      <div class="medical-section-text">${m.suggestion}</div>
+    </div>
+  `;
+
+  // 保存黑化形态供弹窗用
+  window._currentBlack = result.black;
+
+  showPage("page-result");
+
+  // 延迟触发进度条动画
+  setTimeout(() => {
+    document.querySelectorAll(".radar-bar-fill").forEach(el => {
+      el.style.width = el.dataset.val + "%";
+    });
+  }, 200);
+
+  // 高浓度彩蛋
+  if (density >= 93) {
+    setTimeout(() => {
+      showEasterEggPopup("🚨", "警告：顶级反骨！", `反骨浓度 ${density}%，你已超越 ${vsPercent}% 的人类。\n建议立即放归自然，勿再驯化。`);
+    }, 1200);
+  } else if (density <= 12) {
+    setTimeout(() => {
+      showEasterEggPopup("🤔", "检测异常", `反骨浓度仅 ${density}%，系统怀疑你正在说谎，或你已被完全驯化。\n建议重测。`);
+    }, 1200);
+  }
+}
+
+// ========================================
+// 黑化彩蛋弹窗
+// ========================================
+function showEasterEgg() {
+  const b = window._currentBlack;
+  if (!b) return;
+  showEasterEggPopup(b.emoji, b.title, b.text);
+}
+
+function showEasterEggPopup(emoji, title, text) {
+  document.getElementById("egg-emoji").textContent = emoji;
+  document.getElementById("egg-title").textContent = title;
+  document.getElementById("egg-text").textContent = text;
+  document.getElementById("easter-popup").classList.add("show");
+}
+
+function closeEasterEgg() {
+  document.getElementById("easter-popup").classList.remove("show");
+}
+
+// ========================================
+// 重新测试
+// ========================================
+function restartQuiz() {
+  startQuiz();
+}
+
+// ========================================
+// 切换页面
+// ========================================
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+// 点击弹窗背景关闭
+document.getElementById("easter-popup").addEventListener("click", function(e) {
+  if (e.target === this) closeEasterEgg();
+});
+</script>
+</body>
+</html>
